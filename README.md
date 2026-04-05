@@ -100,6 +100,7 @@ npx md-http-server [directory] -p [port] -v -w --watch-debounce [ms] --auth --au
 - `--watch-debounce <ms>` - Debounce delay for file changes in milliseconds (default: 500)
 - `--auth` - Enable Google OAuth authentication
 - `--auth-config <path>` - Path to auth config file (default: `.md-server-auth.json`)
+- `--custom-css <path>` - Path to custom CSS file
 - `-V, --version` - Output version number
 - `-h, --help` - Display help
 

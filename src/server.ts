@@ -17,6 +17,7 @@ export interface ServerOptions {
   watch?: boolean;
   watchDebounce?: number;
   authConfig?: AuthConfig;
+  customCss?: string;
 }
 
 /**
@@ -24,7 +25,7 @@ export interface ServerOptions {
  */
 export function createServer(options: ServerOptions) {
   const app = express();
-  const { port, directory, verbose = false, watch = false, watchDebounce = 500, authConfig } = options;
+  const { port, directory, verbose = false, watch = false, watchDebounce = 500, authConfig, customCss } = options;
 
   // Resolve the absolute path
   const rootDir = path.resolve(directory);
@@ -45,7 +46,7 @@ export function createServer(options: ServerOptions) {
   const renderer = new marked.Renderer();
   const originalCodeRenderer = renderer.code.bind(renderer);
 
-  renderer.code = function(code: string, language: string | undefined, isEscaped: boolean) {
+  renderer.code = function (code: string, language: string | undefined, isEscaped: boolean) {
     // Handle mermaid diagrams
     if (language === 'mermaid') {
       return `<pre class="mermaid">${code}</pre>`;
@@ -168,7 +169,7 @@ export function createServer(options: ServerOptions) {
 
       // Handle markdown files
       if (fullPath.endsWith('.md')) {
-        return handleMarkdownFile(fullPath, res);
+        return handleMarkdownFile(fullPath, res, customCss);
       }
 
       // Serve other files as-is
@@ -215,7 +216,7 @@ export function createServer(options: ServerOptions) {
       });
     }
 
-    const html = getDirectoryTemplate(requestPath, fileList);
+    const html = getDirectoryTemplate(requestPath, fileList, customCss);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.send(html);
   }
@@ -284,7 +285,7 @@ export function createServer(options: ServerOptions) {
   /**
    * Handle markdown file rendering
    */
-  async function handleMarkdownFile(fullPath: string, res: Response) {
+  async function handleMarkdownFile(fullPath: string, res: Response, customCss: string = '') {
     const markdownContent = fs.readFileSync(fullPath, 'utf-8');
 
     // Extract headings for TOC
@@ -292,7 +293,7 @@ export function createServer(options: ServerOptions) {
 
     // Add IDs to headings in the renderer
     const headingRenderer = renderer.heading.bind(renderer);
-    renderer.heading = function(text: string, level: number) {
+    renderer.heading = function (text: string, level: number) {
       const plainText = text.replace(/<[^>]*>/g, '');
       const id = plainText
         .toLowerCase()
@@ -315,7 +316,7 @@ export function createServer(options: ServerOptions) {
     const fileName = path.basename(fullPath, '.md');
 
     // Wrap in HTML template with TOC data and watch flag
-    const html = getMarkdownTemplate(fileName, htmlContent, tocHtml, watch);
+    const html = getMarkdownTemplate(fileName, htmlContent, tocHtml, watch, customCss);
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.send(html);

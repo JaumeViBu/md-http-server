@@ -24,6 +24,7 @@ interface CliOptions {
   auth: boolean;
   authConfig: string;
   config?: string;  // T017: New --config option
+  customCss?: string;
 }
 
 program
@@ -39,6 +40,7 @@ program
   .option('--watch-debounce <ms>', 'Debounce delay for file changes in milliseconds', '500')
   .option('--auth', 'Enable Google OAuth authentication', false)
   .option('--auth-config <path>', 'Path to auth config file', '.md-server-auth.json')
+  .option('--custom-css <path>', 'Path to custom CSS file')
   .action(async (directory: string, options: CliOptions) => {
     try {
       // T018: Load config file if --config is provided
@@ -152,6 +154,22 @@ program
         }
       }
 
+      let customCss: string | undefined;
+      const customCssPath = options.customCss ?? mergedConfig.customCss;
+
+      if (customCssPath) {
+        const resolvedCssPath = path.resolve(customCssPath);
+        if (!fs.existsSync(resolvedCssPath)) {
+          console.error(`Error: Custom CSS file does not exist: ${resolvedCssPath}`);
+          process.exit(1);
+        }
+        if (path.extname(resolvedCssPath).toLowerCase() !== '.css') {
+          console.error(`Error: Custom CSS file must have a .css extension: ${resolvedCssPath}`);
+          process.exit(1);
+        }
+        customCss = fs.readFileSync(resolvedCssPath, 'utf-8');
+      }
+
       const server = createServer({
         port: mergedConfig.port!,
         directory: resolvedDirectory,
@@ -159,6 +177,7 @@ program
         watch: mergedConfig.watch,
         watchDebounce: mergedConfig.watchDebounce,
         authConfig,
+        customCss,
       });
 
       await server.start();
