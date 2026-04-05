@@ -1,7 +1,7 @@
 /**
  * HTML template for rendering markdown content
  */
-export function getMarkdownTemplate(title: string, content: string, tocHtml: string = '', watchEnabled: boolean = false, customCss: string = ''): string {
+export function getMarkdownTemplate(title: string, content: string, tocHtml: string = '', watchEnabled: boolean = false, hasCustomCss: boolean = false): string {
   return `
 <!DOCTYPE html>
 <html lang="en">
@@ -395,8 +395,8 @@ export function getMarkdownTemplate(title: string, content: string, tocHtml: str
         right: calc(100vw - 20px);
       }
     }
-    ${customCss}
   </style>
+  ${hasCustomCss ? '<link rel="stylesheet" href="/__custom.css">' : ''}
   <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
@@ -785,7 +785,7 @@ export function getMarkdownTemplate(title: string, content: string, tocHtml: str
 /**
  * HTML template for directory listing
  */
-export function getDirectoryTemplate(path: string, files: Array<{ name: string; isDirectory: boolean; path: string }>, customCss: string = ''): string {
+export function getDirectoryTemplate(path: string, files: Array<{ name: string; isDirectory: boolean; path: string }>, hasCustomCss: boolean = false): string {
   const fileList = files
     .map(file => {
       const icon = file.isDirectory ? '📁' : (file.name.endsWith('.md') ? '📄' : '📎');
@@ -843,8 +843,8 @@ export function getDirectoryTemplate(path: string, files: Array<{ name: string; 
     a:hover {
       text-decoration: underline;
     }
-    ${customCss}
   </style>
+  ${hasCustomCss ? '<link rel="stylesheet" href="/__custom.css">' : ''}
 </head>
 <body>
   <div class="container">

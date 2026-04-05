@@ -15,7 +15,6 @@ export const CONFIG_DEFAULTS: Partial<ServerConfig> = {
   watch: false,
   watchDebounce: 500,
   authProvider: null,
-  customCss: '',
 };
 
 /**

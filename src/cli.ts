@@ -154,8 +154,7 @@ program
         }
       }
 
-      let customCss: string | undefined;
-      const customCssPath = options.customCss ?? mergedConfig.customCss;
+      let customCssPath = options.customCss ?? mergedConfig.customCssPath;
 
       if (customCssPath) {
         const resolvedCssPath = path.resolve(customCssPath);
@@ -167,7 +166,10 @@ program
           console.error(`Error: Custom CSS file must have a .css extension: ${resolvedCssPath}`);
           process.exit(1);
         }
-        customCss = fs.readFileSync(resolvedCssPath, 'utf-8');
+        customCssPath = resolvedCssPath;
+        if (mergedConfig.verbose) {
+          console.log(`\nCustom CSS file: ${customCssPath}`);
+        }
       }
 
       const server = createServer({
@@ -177,7 +179,7 @@ program
         watch: mergedConfig.watch,
         watchDebounce: mergedConfig.watchDebounce,
         authConfig,
-        customCss,
+        customCssPath,
       });
 
       await server.start();

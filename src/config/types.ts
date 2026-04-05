@@ -42,7 +42,7 @@ export interface ServerConfig {
   watchDebounce?: number;
   authProvider?: AuthProvider;
   authConfig?: AuthConfig;
-  customCss?: string;
+  customCssPath?: string;
 }
 
 // Validation types

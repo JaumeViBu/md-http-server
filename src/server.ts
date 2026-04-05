@@ -17,7 +17,7 @@ export interface ServerOptions {
   watch?: boolean;
   watchDebounce?: number;
   authConfig?: AuthConfig;
-  customCss?: string;
+  customCssPath?: string;
 }
 
 /**
@@ -25,7 +25,7 @@ export interface ServerOptions {
  */
 export function createServer(options: ServerOptions) {
   const app = express();
-  const { port, directory, verbose = false, watch = false, watchDebounce = 500, authConfig, customCss } = options;
+  const { port, directory, verbose = false, watch = false, watchDebounce = 500, authConfig, customCssPath } = options;
 
   // Resolve the absolute path
   const rootDir = path.resolve(directory);
@@ -126,6 +126,10 @@ export function createServer(options: ServerOptions) {
 
     // Register client with file watcher
     fileWatcher.watchFile(fullPath, client);
+    if(customCssPath){
+
+      fileWatcher.watchFile(customCssPath, client);
+    }
 
     if (verbose) {
       console.log(`[LiveReload] Client ${client.id} connected for ${fullPath}`);
@@ -139,6 +143,13 @@ export function createServer(options: ServerOptions) {
       }
     });
   });
+
+  if (customCssPath) {
+    app.get('/__custom.css', (req: Request, res: Response) => {
+      res.setHeader('Content-Type', 'text/css');
+      res.sendFile(customCssPath);
+    });
+  }
 
   // Main request handler
   app.get('*', async (req: Request, res: Response) => {
@@ -169,7 +180,7 @@ export function createServer(options: ServerOptions) {
 
       // Handle markdown files
       if (fullPath.endsWith('.md')) {
-        return handleMarkdownFile(fullPath, res, customCss);
+        return handleMarkdownFile(fullPath, res, customCssPath);
       }
 
       // Serve other files as-is
@@ -216,7 +227,7 @@ export function createServer(options: ServerOptions) {
       });
     }
 
-    const html = getDirectoryTemplate(requestPath, fileList, customCss);
+    const html = getDirectoryTemplate(requestPath, fileList, !!customCssPath);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.send(html);
   }
@@ -285,7 +296,7 @@ export function createServer(options: ServerOptions) {
   /**
    * Handle markdown file rendering
    */
-  async function handleMarkdownFile(fullPath: string, res: Response, customCss: string = '') {
+  async function handleMarkdownFile(fullPath: string, res: Response, customCssPath?: string) {
     const markdownContent = fs.readFileSync(fullPath, 'utf-8');
 
     // Extract headings for TOC
@@ -316,7 +327,7 @@ export function createServer(options: ServerOptions) {
     const fileName = path.basename(fullPath, '.md');
 
     // Wrap in HTML template with TOC data and watch flag
-    const html = getMarkdownTemplate(fileName, htmlContent, tocHtml, watch, customCss);
+    const html = getMarkdownTemplate(fileName, htmlContent, tocHtml, watch, !!customCssPath);
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.send(html);

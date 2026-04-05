@@ -125,7 +125,9 @@ export class FileWatcherManager {
           if (clients.size === 0) {
             this.stopWatching(filePath);
           }
-          return;
+          // Changed return into break to avoid stopping the loop prematurely
+          // when multiple clients are watching the same file
+          break;
         }
       }
     }
