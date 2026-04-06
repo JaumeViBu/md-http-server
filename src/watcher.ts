@@ -126,7 +126,7 @@ export class FileWatcherManager {
             this.stopWatching(filePath);
           }
           // Changed return into break to avoid stopping the loop prematurely
-          // when multiple clients are watching the same file
+          // when a client is watching multiple files
           break;
         }
       }
